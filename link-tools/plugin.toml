@@ -1,5 +1,6 @@
 schema = 1
 id = "link-tools"
 name = "Link Tools"
-version = "0.2.0"
+version = "0.3.0"
+host = "host.luau"
 window = "window.luau"
