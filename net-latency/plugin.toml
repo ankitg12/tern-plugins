@@ -1,0 +1,6 @@
+schema = 1
+id = "net-latency"
+name = "Net Latency"
+version = "0.1.0"
+description = "Gateway + internet RTT in the status line: gw 4ms / net 13ms. Red when slow."
+window = "window.luau"
