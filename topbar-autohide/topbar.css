@@ -1,22 +1,44 @@
-/* Top-bar autohide for Tern (no native setting yet: stencil-hq/tern-sdk#129).
-   No pixel values: the bar slides up by its own height (translateY -100%), so the same file
-   works for the macOS titlebar (55px) and the Linux CSD bar (43px).
-   Tern places main#panel with `top` = bar height; top:0 gives that space back.
-   A 6px strip stays on screen as the hover target (display:none would remove it). */
-main#panel {
+/* Top-bar autohide for Tern (stencil-hq/tern-sdk#129).
+   Vertical tabs + autohide (Rail / Studio):
+   - Tern natively autohides nav#tabbar with aside#sidebar; do NOT override nav#tabbar.
+   - Reclaim the top band (52px Linux CSD strip) via main#panel { top: 0 }.
+   - Slide .csd-ctl (Minimize/Maximize/Close) above the top edge leaving a 6px hover strip,
+     and reveal it on hover or when the sidebar slides out (.tn-vt-out).
+   Horizontal tabs (html.tabs-h):
+   - Slide nav#tabbar up leaving a 6px hover strip. */
+
+html.tabs-v.tabs-auto:is(.lay-rail, .lay-studio) main#panel {
   top: 0 !important;
 }
-nav#tabbar {
+html.csd.tabs-v.tabs-auto:is(.lay-rail, .lay-studio) .csd-ctl {
+  top: 0 !important;
+  padding: 10px 8px 6px 8px !important;
+  border-radius: 0 0 8px 8px !important;
+  transform: translateY(calc(-100% + 6px)) !important;
+  opacity: 0 !important;
+  transition: transform 0.18s ease, opacity 0.18s ease !important;
+}
+html.csd.tabs-v.tabs-auto:is(.lay-rail, .lay-studio) .csd-ctl:hover,
+html.csd.tabs-v.tabs-auto.tn-vt-out:is(.lay-rail, .lay-studio) .csd-ctl {
+  transform: none !important;
+  opacity: 1 !important;
+  background: var(--panel, rgba(251, 241, 199, 0.92)) !important;
+}
+
+html.tabs-h main#panel {
+  top: 0 !important;
+}
+html.tabs-h nav#tabbar {
   position: absolute !important;
   top: 0 !important;
   left: 0 !important;
   right: 0 !important;
   transform: translateY(calc(-100% + 6px)) !important;
   opacity: 0 !important;
-  z-index: 9999 !important;
+  z-index: 60 !important;
   transition: transform 0.18s ease, opacity 0.18s ease !important;
 }
-nav#tabbar:hover {
+html.tabs-h nav#tabbar:hover {
   transform: none !important;
   opacity: 1 !important;
 }
