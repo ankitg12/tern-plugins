@@ -27,7 +27,7 @@ local function skill_path(url)
   if not name then
     return nil
   end
-  local home = os.getenv("HOME") or ""
+  local home = tern.getenv("HOME") or ""
   local roots = {
     home .. "/.omp/agent/managed-skills/",
     home .. "/.omp/agent/skills/",
@@ -37,9 +37,7 @@ local function skill_path(url)
     if rest and rest ~= "" then
       p = p .. "/" .. rest
     end
-    local f = io.open(p, "r")
-    if f then
-      f:close()
+    if tern.fs.exists(p) then
       return p
     end
   end
@@ -61,15 +59,13 @@ local function omp_path(url)
   if not rel then
     return nil
   end
-  local home = os.getenv("HOME") or ""
+  local home = tern.getenv("HOME") or ""
   local candidates = {
     home .. "/repos/github.com/ankitg12/oh-my-pi/" .. rel,
     home .. "/repos/github.com/ankitg12/oh-my-pi/docs/" .. rel,
   }
   for _, p in ipairs(candidates) do
-    local f = io.open(p, "r")
-    if f then
-      f:close()
+    if tern.fs.exists(p) then
       return p
     end
   end
@@ -78,7 +74,7 @@ end
 
 -- Expand ~ and split trailing :line[:col] the terminal passes through.
 local function split_location(p)
-  local home = os.getenv("HOME") or ""
+  local home = tern.getenv("HOME") or ""
   if p:sub(1, 2) == "~/" then
     p = home .. p:sub(2)
   elseif p == "~" then
@@ -86,13 +82,101 @@ local function split_location(p)
   end
   local path, line, col = p:match("^(.-):(%d+):?(%d*)$")
   if path and path ~= "" then
-    local f = io.open(path, "r")
-    if f then
-      f:close()
+    if tern.fs.exists(path) then
       return path, tonumber(line), col ~= "" and tonumber(col) or nil
     end
   end
   return p, nil, nil
+end
+
+local cached_slack_team = nil
+local function slack_team_id()
+  if cached_slack_team ~= nil then
+    return cached_slack_team ~= "" and cached_slack_team or nil
+  end
+  local home = tern.getenv("HOME") or ""
+  local candidates = {
+    home .. "/.config/Slack/storage/root-state.json",
+    home .. "/Library/Application Support/Slack/storage/root-state.json",
+  }
+  for _, p in ipairs(candidates) do
+    if tern.fs.exists(p) then
+      local ok, text = pcall(tern.fs.read, p)
+      if ok and type(text) == "string" then
+        local tid = text:match('"workspaces"%s*:%s*{%s*"([ET][A-Z0-9]+)"')
+        if tid then
+          cached_slack_team = tid
+          return tid
+        end
+      end
+    end
+  end
+  cached_slack_team = ""
+  return nil
+end
+
+local function slack_deep_link(url)
+  if url:match("^slack://") then
+    return url
+  end
+  -- https://app.slack.com/client/<TEAM>/<CHANNEL>[/<TS>]
+  local app_team, app_ch, app_rest = url:match("^https?://app%.slack%.com/client/([ET][A-Z0-9]+)/([CDG][A-Z0-9]+)(.*)$")
+  if app_team and app_ch then
+    local ts = app_rest:match("^/([0-9]+%.[0-9]+)")
+    if ts then
+      return "slack://channel?team=" .. app_team .. "&id=" .. app_ch .. "&message=" .. ts
+    end
+    return "slack://channel?team=" .. app_team .. "&id=" .. app_ch
+  end
+
+  if not url:match("^https?://[^/]+%.slack%.com/") then
+    return nil
+  end
+  local team = slack_team_id()
+  if not team then
+    return nil
+  end
+
+  -- https://<ws>.slack.com/archives/<CH>/p<10digits><6digits>[?thread_ts=...]
+  local ch, sec, usec = url:match("/archives/([CDG][A-Z0-9]+)/p(%d%d%d%d%d%d%d%d%d%d)(%d%d%d%d%d%d)")
+  if ch and sec and usec then
+    local uri = "slack://channel?team=" .. team .. "&id=" .. ch .. "&message=" .. sec .. "." .. usec
+    local thread_ts = url:match("[?&]thread_ts=([0-9%.]+)")
+    if thread_ts then
+      uri = uri .. "&thread_ts=" .. thread_ts
+    end
+    return uri
+  end
+
+  -- https://<ws>.slack.com/archives/<CH>
+  local ch_only = url:match("/archives/([CDG][A-Z0-9]+)")
+  if ch_only then
+    return "slack://channel?team=" .. team .. "&id=" .. ch_only
+  end
+
+  -- https://<ws>.slack.com/team/<USER>
+  local uid = url:match("/team/([UW][A-Z0-9]+)")
+  if uid then
+    return "slack://user?team=" .. team .. "&id=" .. uid
+  end
+
+  -- https://<ws>.slack.com/files/<VIEWER>/<FILE>
+  local fid = url:match("/files/[A-Z0-9]+/(F[A-Z0-9]+)")
+  if fid then
+    return "slack://file?team=" .. team .. "&id=" .. fid
+  end
+
+  return nil
+end
+
+local function open_maybe_slack(cx, url)
+  local deep = slack_deep_link(url)
+  if deep then
+    os_open(deep)
+    return true
+  end
+  cx:open(url)
+  return false
 end
 
 tern.route.link(function(link, cx)
@@ -102,6 +186,13 @@ tern.route.link(function(link, cx)
   if link.mods and link.mods.shift and url:match("^https?://") then
     cx:copy(url)
     cx:toast("success", "Link copied", url)
+    return { handled = true }
+  end
+
+  -- Slack permalinks / channel / user / file URLs -> open directly in Slack desktop app.
+  local deep = slack_deep_link(url)
+  if deep then
+    os_open(deep)
     return { handled = true }
   end
 
@@ -239,7 +330,7 @@ tern.command({
       return
     end
     if #found == 1 then
-      cx:open(found[1].url)
+      open_maybe_slack(cx, found[1].url)
       return
     end
     local items = {}
@@ -250,7 +341,7 @@ tern.command({
     cx:pick({ items = items, placeholder = "Open URL from pane", icon = "globe", action = "open" })
       :next(function(choice, _err, cx2)
         if choice and type(choice.url) == "string" then
-          (cx2 or cx):open(choice.url)
+          open_maybe_slack(cx2 or cx, choice.url)
         end
       end)
   end,
