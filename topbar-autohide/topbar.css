@@ -10,19 +10,35 @@
 html.tabs-v.tabs-auto:is(.lay-rail, .lay-studio) main#panel {
   top: 0 !important;
 }
-html.csd.tabs-v.tabs-auto:is(.lay-rail, .lay-studio) .csd-ctl {
-  top: 0 !important;
-  padding: 10px 8px 6px 8px !important;
-  border-radius: 0 0 8px 8px !important;
-  transform: translateY(calc(-100% + 6px)) !important;
+html.tabs-v.tabs-auto:is(.lay-rail, .lay-studio) #tn-band {
+  height: 44px !important;
+  z-index: 65 !important;
+  background: var(--bg, #fbf1c7) !important;
+  border-bottom: 1px solid var(--border, rgba(0, 0, 0, 0.12)) !important;
+  transform: translateY(calc(-100% + 12px)) !important;
   opacity: 0 !important;
   transition: transform 0.18s ease, opacity 0.18s ease !important;
 }
+html.tabs-v.tabs-auto:is(.lay-rail, .lay-studio) #tn-band:hover,
+html.tabs-v.tabs-auto:is(.lay-rail, .lay-studio) #tn-band:has(~ .csd-ctl:hover),
+html.tabs-v.tabs-auto.tn-vt-out:is(.lay-rail, .lay-studio) #tn-band {
+  transform: none !important;
+  opacity: 1 !important;
+}
+html.csd.tabs-v.tabs-auto:is(.lay-rail, .lay-studio) .csd-ctl {
+  top: 8px !important;
+  z-index: 70 !important;
+  transform: translateY(calc(-100% - 8px)) !important;
+  opacity: 0 !important;
+  pointer-events: none !important;
+  transition: transform 0.18s ease, opacity 0.18s ease !important;
+}
+html.csd.tabs-v.tabs-auto:is(.lay-rail, .lay-studio) #tn-band:hover ~ .csd-ctl,
 html.csd.tabs-v.tabs-auto:is(.lay-rail, .lay-studio) .csd-ctl:hover,
 html.csd.tabs-v.tabs-auto.tn-vt-out:is(.lay-rail, .lay-studio) .csd-ctl {
   transform: none !important;
   opacity: 1 !important;
-  background: var(--panel, rgba(251, 241, 199, 0.92)) !important;
+  pointer-events: auto !important;
 }
 
 html.tabs-h main#panel {
