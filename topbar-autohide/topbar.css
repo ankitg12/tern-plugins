@@ -20,8 +20,7 @@ html.tabs-v.tabs-auto:is(.lay-rail, .lay-studio) #tn-band {
   transition: transform 0.18s ease, opacity 0.18s ease !important;
 }
 html.tabs-v.tabs-auto:is(.lay-rail, .lay-studio) #tn-band:hover,
-html.tabs-v.tabs-auto:is(.lay-rail, .lay-studio) #tn-band:has(~ .csd-ctl:hover),
-html.tabs-v.tabs-auto.tn-vt-out:is(.lay-rail, .lay-studio) #tn-band {
+html.tabs-v.tabs-auto:is(.lay-rail, .lay-studio) #tn-band:has(~ .csd-ctl:hover) {
   transform: none !important;
   opacity: 1 !important;
 }
