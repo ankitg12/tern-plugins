@@ -11,6 +11,10 @@ For each workspace (session) in the config:
    `tab_closed` and `focus` (a plugin reload does not re-run `window_start`).
    For a workspace that is not current, it switches there, opens the tab and
    switches back.
+3. **Always present.** When no session carries a configured name (never
+   created, closed, or renamed), the plugin creates it in its root, then shows
+   the workspace you were in. Same triggers as rule 2. A renamed session
+   therefore gets its pinned name back as a new session.
 
 A workspace that is not in the config keeps Tern's built-in behaviour.
 
@@ -64,8 +68,6 @@ into the focused pane (seen 2026-10-27, Tern 0.9.5).
 
 ## Not yet ported from herdr persistent-spaces
 
-- Recreate a pinned workspace at window start when it is missing
-  (`cx.sessions:create({name, cwd})`).
 - Lock pinned workspaces against an accidental close (`cx.sessions:lock`).
   Lower value now that an empty pinned workspace refills itself.
 - Sidebar order from the array order.

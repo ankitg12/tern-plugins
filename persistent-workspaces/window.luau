@@ -108,10 +108,31 @@ local function refill_now(cx: WindowCx)
 		pinned[w.name] = w
 	end
 	local home: number? = nil
+	local have: { [string]: boolean } = {}
 	for _, s in sessions do
+		have[s.name] = true
 		if s.current then
 			home = s.id
 		end
+	end
+	-- Recreate a pinned workspace that no session carries (never created,
+	-- closed, or renamed). `create` shows the new session; `home` is restored below.
+	local created = false
+	for _, w in load(cx) do
+		if not have[w.name] and tern.fs.exists(w.root) then
+			have[w.name] = true
+			local cok, cerr = pcall(function()
+				cx.sessions:create({ name = w.name, cwd = w.root })
+			end)
+			if cok then
+				created = true
+			else
+				cx:toast("error", "persistent-workspaces: cannot create " .. w.name, tostring(cerr))
+			end
+		end
+	end
+	if created then
+		sessions = cx.sessions:list()
 	end
 	for _, s in sessions do
 		local w = pinned[s.name]
