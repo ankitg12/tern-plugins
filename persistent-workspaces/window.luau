@@ -201,7 +201,7 @@ end
 
 -- window_start covers a new window; focus covers a plugin reload, which does
 -- not re-run window_start; tab_closed covers closing the last tab.
-tern.on("window_start", function(_ev, cx: WindowCx)
+tern.on("window_start", function(cx: WindowCx)
 	refill(cx)
 	local ok, err = pcall(prune_now, cx)
 	if not ok then
