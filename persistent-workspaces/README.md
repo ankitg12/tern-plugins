@@ -16,7 +16,14 @@ For each workspace (session) in the config:
    the workspace you were in. Same triggers as rule 2. A renamed session
    therefore gets its pinned name back as a new session.
 
-A workspace that is not in the config keeps Tern's built-in behaviour.
+4. **Only configured workspaces survive a Tern start.** On `window_start` the
+   plugin closes every unlocked session whose name is not in the config
+   (switching to a configured one first). The daemon keeps sessions after a
+   window closes, so they go at the next Tern start. An empty or unreadable
+   config prunes nothing. Lock a session (`cx.sessions:lock`) to keep it.
+
+A workspace that is not in the config keeps Tern's built-in `new_tab` behaviour
+until the next Tern start removes it.
 
 ## Config
 

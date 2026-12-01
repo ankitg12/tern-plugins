@@ -164,9 +164,50 @@ local function refill(cx: WindowCx)
 	end
 end
 
+-- Close every unlocked session the config does not name. Runs on window_start
+-- only (the daemon keeps sessions after a window closes, so the next Tern start
+-- is when they go). An empty or unreadable config prunes nothing.
+local function prune_now(cx: WindowCx)
+	local pinned: { [string]: boolean } = {}
+	local count = 0
+	for _, w in load(cx) do
+		pinned[w.name] = true
+		count += 1
+	end
+	if count == 0 then
+		return
+	end
+	local sessions = cx.sessions:list()
+	local keep: number? = nil
+	for _, s in sessions do
+		if keep == nil and pinned[s.name] then
+			keep = s.id
+		end
+	end
+	if keep == nil then
+		return
+	end
+	for _, s in sessions do
+		if s.current and not pinned[s.name] then
+			cx.sessions:switch(keep)
+		end
+	end
+	for _, s in sessions do
+		if not pinned[s.name] and not s.locked then
+			cx.sessions:close(s.id)
+		end
+	end
+end
+
 -- window_start covers a new window; focus covers a plugin reload, which does
 -- not re-run window_start; tab_closed covers closing the last tab.
-tern.on("window_start", refill)
+tern.on("window_start", function(_ev, cx: WindowCx)
+	refill(cx)
+	local ok, err = pcall(prune_now, cx)
+	if not ok then
+		cx:toast("error", "persistent-workspaces: prune failed", tostring(err))
+	end
+end)
 for _, name in { "tab_closed", "focus" } do
 	tern.on(name, function(_ev, cx: WindowCx)
 		refill(cx)
