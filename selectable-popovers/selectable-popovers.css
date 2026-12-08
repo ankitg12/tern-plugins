@@ -1,7 +1,0 @@
-/* Allow drag-selecting text in Tern's suggestion and composer prediction popovers. */
-
-.sf-suggestions .sf-sug,
-.sf-picker.at-composer,
-.sf-picker.at-composer * {
-  user-select: text !important;
-}
