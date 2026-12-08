@@ -1,0 +1,8 @@
+schema = 1
+id = "selectable-popovers"
+name = "Selectable popovers"
+version = "0.1.0"
+description = "Enables text selection in Tern suggestion and composer prediction popovers."
+icon = "text-cursor-input"
+window = "window.luau"
+styles = ["selectable-popovers.css"]

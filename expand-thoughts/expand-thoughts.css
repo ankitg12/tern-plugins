@@ -1,0 +1,11 @@
+/* Keep all OMP thinking steps on Tern's .sf-rail expanded after a thought finishes
+   (workaround for stencil-hq/tern-sdk#538). */
+
+.sf-rail > .sf-step:not(.sf-step-open) > .md {
+  display: block !important;
+}
+
+.sf-section-body > .sf-rail > .sf-step:not(.sf-step-open) > .sf-step-head > .md > p {
+  line-clamp: none !important;
+  -webkit-line-clamp: unset !important;
+}

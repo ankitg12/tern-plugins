@@ -1,0 +1,8 @@
+schema = 1
+id = "expand-thoughts"
+name = "Expand thinking steps"
+version = "0.1.0"
+description = "Keeps all OMP thinking steps on Tern's .sf-rail expanded after a thought finishes (stencil-hq/tern-sdk#538)."
+icon = "brain"
+window = "window.luau"
+styles = ["expand-thoughts.css"]
