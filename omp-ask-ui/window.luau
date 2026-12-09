@@ -1,3 +1,3 @@
 --!strict
 -- No code: Tern needs a window entry to load a plugin. The work is the manifest
--- `styles = ["booldeck-check.css"]`, which Tern installs at every window start.
+-- `styles = ["omp-ask-ui.css"]`, which Tern installs at every window start.

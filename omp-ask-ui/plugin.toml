@@ -1,0 +1,8 @@
+schema = 1
+id = "omp-ask-ui"
+name = "OMP ask & booldeck UI"
+version = "0.2.0"
+description = "Redesigns OMP ask & <booldeck> dialogs in Tern: ✓ icon (can1357/oh-my-pi#22343), centered wide deck, labeled pill buttons, and prominent Submit bar."
+icon = "check"
+window = "window.luau"
+styles = ["omp-ask-ui.css"]

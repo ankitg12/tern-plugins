@@ -1,0 +1,99 @@
+/* Redesign OMP <booldeck> and ask dialog layout in Tern:
+   - Replaces <booldeck> yes button ♥ glyph with ✓ (can1357/oh-my-pi#22343)
+   - Centers and widens the swipe deck so diagrams and tables breathe
+   - Converts the 4 round action buttons into labeled pills via attr(title)
+   - Enlarges progress pips and centers a prominent, high-contrast Submit pill */
+
+/* 1. Center and widen the swipe deck and cards */
+[data-role="omp.swipe.deck"] {
+  width: 100% !important;
+  max-width: 580px !important;
+  margin-left: auto !important;
+  margin-right: auto !important;
+}
+
+[data-role="omp.swipe.card"],
+[data-role="omp.swipe.next"],
+[data-role="omp.swipe.done"] {
+  width: 100% !important;
+  max-width: 580px !important;
+}
+
+/* 2. Center and enlarge progress pips */
+[data-role="omp.swipe.pips"] {
+  text-align: center !important;
+  margin-left: auto !important;
+  margin-right: auto !important;
+  font-size: 16px !important;
+  letter-spacing: 4px !important;
+}
+
+/* 3. Center the 4 action buttons as labeled pills with dynamic attr(title) */
+[data-role="omp.swipe.buttons"] {
+  justify-content: center !important;
+  margin-left: auto !important;
+  margin-right: auto !important;
+  flex-wrap: wrap !important;
+  gap: 10px !important;
+}
+
+[data-role="omp.swipe.buttons"] > .sf-button {
+  width: auto !important;
+  height: auto !important;
+  min-height: 38px !important;
+  padding: 8px 16px !important;
+  border-radius: 999px !important;
+  gap: 6px !important;
+  white-space: nowrap !important;
+  font-size: 13px !important;
+  font-weight: 600 !important;
+}
+
+[data-role="omp.swipe.buttons"] > .sf-button:not(:last-child)::after {
+  content: " " attr(title);
+}
+
+[data-role="omp.swipe.buttons"] > .sf-button:last-child > .sf-btn-label {
+  display: none !important;
+}
+
+[data-role="omp.swipe.buttons"] > .sf-button:last-child::after {
+  content: "✓ " attr(title);
+}
+
+/* 4. Center the action bar under the deck and make Submit unmistakable */
+[data-role="omp.ask.card"] [data-role="omp.actions"] {
+  justify-content: center !important;
+  gap: 12px !important;
+  padding-top: 6px !important;
+}
+
+[data-role="omp.ask.card"] [data-role="omp.actions"] > .sf-spacer {
+  display: none !important;
+}
+
+[data-role="omp.ask.card"] [data-role="omp.actions"] > .sf-button {
+  min-height: 38px !important;
+  padding: 8px 18px !important;
+  border-radius: 10px !important;
+  font-size: 14px !important;
+  font-weight: 600 !important;
+}
+
+[data-role="omp.ask.card"] [data-role="omp.actions"] > .sf-button:last-child {
+  min-width: 160px !important;
+  min-height: 42px !important;
+  padding: 10px 26px !important;
+  font-size: 15px !important;
+  font-weight: 700 !important;
+}
+
+[data-role="omp.ask.card"] [data-role="omp.actions"] > .sf-button:last-child[data-variant="primary"] {
+  background: var(--accent-fill) !important;
+  color: #ffffff !important;
+}
+
+[data-role="omp.ask.card"] [data-role="omp.actions"] > .sf-button:last-child[data-variant="primary"] > .sf-btn-label,
+[data-role="omp.ask.card"] [data-role="omp.actions"] > .sf-button:last-child[data-variant="primary"] .kbd {
+  color: #ffffff !important;
+}
