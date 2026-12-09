@@ -1,0 +1,8 @@
+schema = 1
+id = "booldeck-check"
+name = "Booldeck checkmark icon"
+version = "0.1.0"
+description = "Replaces OMP <booldeck> yes button ♥ glyph with ✓ (workaround for can1357/oh-my-pi#22343)."
+icon = "check"
+window = "window.luau"
+styles = ["booldeck-check.css"]

@@ -1,0 +1,10 @@
+/* Replace OMP <booldeck> yes button ♥ glyph with ✓
+   (workaround for can1357/oh-my-pi#22343). */
+
+[data-role="omp.swipe.buttons"] > .sf-button:last-child > .sf-btn-label {
+  display: none !important;
+}
+
+[data-role="omp.swipe.buttons"] > .sf-button:last-child::after {
+  content: "✓";
+}
