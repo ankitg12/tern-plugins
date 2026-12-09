@@ -1,0 +1,8 @@
+schema = 1
+id = "speak-bar"
+name = "Speak Bar"
+version = "0.1.0"
+description = "Zero-LLM click-to-speak and Stop button in Tern's status bar using local ~/tools/speak (Kokoro TTS)."
+icon = "play"
+window = "window.luau"
+styles = ["speak-bar.css"]
