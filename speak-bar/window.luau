@@ -65,21 +65,24 @@ tern.command({
 	end,
 })
 
-tern.chrome.status(function()
-	if speaking then
-		return {
-			{
+tern.chrome.widget("speak", {
+	name = "Speak",
+	description = "Click to speak highlighted or copied text via ~/tools/speak, click again to stop",
+	styles = { "text" },
+	render = function(_pane)
+		if speaking then
+			return {
 				text = "■ Stop",
 				tone = "error",
+				title = "Stop speaking (Ctrl+Alt+S)",
 				command = "plugin.speak-bar.toggle",
-			},
-		}
-	end
-	return {
-		{
+			}
+		end
+		return {
 			text = "▶ Speak",
 			tone = "accent",
+			title = "Speak selected or copied text (Ctrl+Alt+S)",
 			command = "plugin.speak-bar.toggle",
-		},
-	}
-end)
+		}
+	end,
+})
