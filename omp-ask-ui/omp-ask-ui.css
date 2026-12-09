@@ -4,10 +4,11 @@
    - Converts the 4 round action buttons into labeled pills via attr(title)
    - Enlarges progress pips and centers a prominent, high-contrast Submit pill */
 
-/* 1. Center and widen the swipe deck and cards */
+/* 1. Center the swipe deck with sleek landscape index-card proportions */
 [data-role="omp.swipe.deck"] {
   width: 100% !important;
-  max-width: 580px !important;
+  max-width: 640px !important;
+  min-height: 0 !important;
   margin-left: auto !important;
   margin-right: auto !important;
 }
@@ -16,7 +17,18 @@
 [data-role="omp.swipe.next"],
 [data-role="omp.swipe.done"] {
   width: 100% !important;
-  max-width: 580px !important;
+  max-width: 640px !important;
+  min-height: 0 !important;
+}
+
+[data-role="omp.swipe.media"] {
+  min-height: 0 !important;
+  max-height: 210px !important;
+  padding: 12px 16px !important;
+}
+
+[data-role="omp.swipe.copy"] {
+  padding: 16px 22px !important;
 }
 
 /* 2. Center and enlarge progress pips */
