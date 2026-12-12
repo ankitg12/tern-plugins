@@ -4,12 +4,12 @@
 --
 -- Config (all on by default; set any to false to opt out):
 --   ~/.config/tern/unfold-all.lua
---     return { thoughts = true, tools = true, outputs = true, work = true }
+--     return { thoughts = true, tools = true, outputs = true, work = true, future = true }
 -- Parsed line-wise (`key = false`); missing file or keys mean "unfold".
 -- NOTE: injected via cx.css, which reaches window surfaces only. The web
 -- tab runs no window entry, so it keeps Tern's native folding.
 
-local AREAS = { "thoughts", "tools", "outputs", "work" }
+local AREAS = { "thoughts", "tools", "outputs", "work", "future" }
 
 local CSS_THOUGHTS = [[
 .sf-rail > .sf-step:not(.sf-step-open) > .md { display: block !important; }
@@ -43,11 +43,30 @@ local CSS_WORK = [[
 }
 ]]
 
+-- Catches folding Tern adds in later versions: substring-match on the state
+-- words Tern already uses (folded/collapsed/clamp), scoped to transcript
+-- surfaces so app chrome (sidebars, panels) is untouched. `display: revert`
+-- drops Tern's `display: none` back to the element's natural display.
+-- When the audit helper names a new class, graduate it into a section above.
+local CSS_FUTURE = [[
+.sf-rail [class*="folded"], .sf-main [class*="folded"],
+.sf-rail [class*="collapsed"], .sf-main [class*="collapsed"] {
+  display: revert !important;
+  max-height: none !important;
+}
+.sf-rail [class*="clamp"], .sf-main [class*="clamp"] {
+  line-clamp: none !important;
+  -webkit-line-clamp: unset !important;
+  max-height: none !important;
+}
+]]
+
 local CSS_BY_AREA = {
 	thoughts = CSS_THOUGHTS,
 	tools = CSS_TOOLS,
 	outputs = CSS_OUTPUTS,
 	work = CSS_WORK,
+	future = CSS_FUTURE,
 }
 
 local function config_path()
@@ -59,7 +78,7 @@ local function config_path()
 end
 
 local function load_cfg()
-	local cfg = { thoughts = true, tools = true, outputs = true, work = true }
+	local cfg = { thoughts = true, tools = true, outputs = true, work = true, future = true }
 	local path = config_path()
 	if path == nil or not tern.fs.exists(path) then
 		return cfg
