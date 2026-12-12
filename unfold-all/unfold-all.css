@@ -1,5 +1,5 @@
-/* Keep all OMP thinking steps on Tern's .sf-rail expanded after a thought finishes
-   (workaround for stencil-hq/tern-sdk#538). */
+/* Keep everything Tern would fold expanded: all OMP thinking steps on .sf-rail
+   stay open after a thought finishes (workaround for stencil-hq/tern-sdk#538). */
 
 .sf-rail > .sf-step:not(.sf-step-open) > .md {
   display: block !important;
