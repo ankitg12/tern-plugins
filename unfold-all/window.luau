@@ -108,6 +108,30 @@ local function apply(cx)
 	cx.css("unfold-all", table.concat(parts, "\n"))
 end
 
-tern.on("window_start", apply)
--- Reload does not re-fire window_start; apply in this window VM too.
-tern.timer(50, apply)
+-- Timer callbacks receive no cx; only window_start supplies a live WindowCx.
+-- Capture it for the reload path (reload does not re-fire window_start).
+local live_cx = nil
+local painted = false
+local attempts = 0
+
+local function safe_apply(cx)
+	if cx == nil or painted or attempts >= 20 then
+		return
+	end
+	attempts = attempts + 1
+	painted = true
+	local ok, err = pcall(apply, cx)
+	if not ok then
+		painted = false
+		tern.log.warn("unfold-all failed", err)
+	end
+end
+
+tern.on("window_start", function(cx)
+	live_cx = cx
+	painted = false
+	safe_apply(cx)
+end)
+tern.timer(50, function()
+	safe_apply(live_cx)
+end)
