@@ -1,8 +1,7 @@
 schema = 1
 id = "unfold-all"
 name = "Unfold all"
-version = "0.1.0"
-description = "Keeps all OMP thinking steps on Tern's .sf-rail expanded after a thought finishes (stencil-hq/tern-sdk#538)."
+version = "0.2.0"
+description = "Unfolds everything Tern would fold (thoughts, tool calls + results, clamps) so the user sees what the LLM sees (stencil-hq/tern-sdk#538). Opt out per area in ~/.config/tern/unfold-all.lua."
 icon = "brain"
 window = "window.luau"
-styles = ["unfold-all.css"]
