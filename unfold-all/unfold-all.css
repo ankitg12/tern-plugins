@@ -1,0 +1,59 @@
+/* Unfold all: force-expand everything Tern would fold so the user sees
+   whatever is going to the LLM (thoughts, tool calls + results, clamps,
+   work rows, plus a scoped catch-all for future fold classes).
+   Workaround for stencil-hq/tern-sdk#538.
+
+   Loaded via manifest `styles = ["unfold-all.css"]` in plugin.toml so it
+   installs on window start, hot-reload in existing windows, remote hosts,
+   and web tabs. (cx.css inside window_start does NOT re-run on reload.) */
+
+/* 1. Thoughts: keep all OMP thinking steps on .sf-rail expanded */
+.sf-rail > .sf-step:not(.sf-step-open) > .md {
+  display: block !important;
+}
+.sf-section-body > .sf-rail > .sf-step:not(.sf-step-open) > .sf-step-head > .md > p {
+  line-clamp: none !important;
+  -webkit-line-clamp: unset !important;
+}
+
+/* 2. Tool calls & bodies */
+.sf-tool-body {
+  display: block !important;
+  max-height: none !important;
+}
+.sf-tool-body .md > p,
+.sf-tool-body .sf-code {
+  line-clamp: none !important;
+  -webkit-line-clamp: unset !important;
+  max-height: none !important;
+}
+
+/* 3. Clamped outputs */
+.sf-clamp {
+  line-clamp: none !important;
+  -webkit-line-clamp: unset !important;
+  max-height: none !important;
+}
+
+/* 4. Work rows */
+.sf-work-row .md > p,
+.sf-work-line .md > p {
+  line-clamp: none !important;
+  -webkit-line-clamp: unset !important;
+}
+
+/* 5. Future catch-all: substring-match on Tern fold/collapse/clamp classes,
+   scoped to transcript surfaces (.sf-rail, .sf-main) so app chrome is untouched. */
+.sf-rail [class*="folded"],
+.sf-main [class*="folded"],
+.sf-rail [class*="collapsed"],
+.sf-main [class*="collapsed"] {
+  display: revert !important;
+  max-height: none !important;
+}
+.sf-rail [class*="clamp"],
+.sf-main [class*="clamp"] {
+  line-clamp: none !important;
+  -webkit-line-clamp: unset !important;
+  max-height: none !important;
+}
