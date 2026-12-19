@@ -61,6 +61,8 @@ local function omp_path(url)
   end
   local home = tern.getenv("HOME") or ""
   local candidates = {
+    home .. "/repos/github.com/can1357/oh-my-pi/" .. rel,
+    home .. "/repos/github.com/can1357/oh-my-pi/docs/" .. rel,
     home .. "/repos/github.com/ankitg12/oh-my-pi/" .. rel,
     home .. "/repos/github.com/ankitg12/oh-my-pi/docs/" .. rel,
   }
