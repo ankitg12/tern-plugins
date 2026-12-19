@@ -9,9 +9,25 @@
 -- NOTE: search-URL bases are placeholders. Copy this plugin and set your own
 -- internal tracker/wiki hosts before linking.
 
--- `open(1)` on macOS. Callback form: fire-and-forget, click returns immediately.
+-- `open(1)` on macOS / Linux (`xdg-open` symlink). Callback form: fire-and-forget.
 local function os_open(target)
   tern.process.run({ "open", target }, function(_res) end)
+end
+
+-- Open a file at an exact line[:col] in VS Code (`code -g`), falling back to `os_open`.
+local function os_open_location(path, line, col)
+  if line then
+    local loc = path .. ":" .. tostring(line) .. (col and (":" .. tostring(col)) or "")
+    local editor = tern.getenv("TERN_LINE_EDITOR") or "code"
+    local argv = editor == "zed" and { "zed", loc } or { editor, "-g", loc }
+    tern.process.run(argv, function(res)
+      if not res or res.status ~= 0 then
+        os_open(path)
+      end
+    end)
+    return
+  end
+  os_open(path)
 end
 
 -- Percent-decode a URI component.
@@ -198,20 +214,32 @@ tern.route.link(function(link, cx)
     return { handled = true }
   end
 
+  -- file:///abs/path[:line[:col]] -> jump directly to exact line when present.
+  local file_rest = url:match("^file://(.*)$")
+  if file_rest then
+    local decoded = url_decode(file_rest)
+    local path, line, col = split_location(decoded)
+    os_open_location(path, line, col)
+    return { handled = true }
+  end
+
   -- skill:// / local:// / omp:// -> resolve and open externally.
   local sp = skill_path(url)
   if sp then
-    os_open(sp)
+    local path, line, col = split_location(sp)
+    os_open_location(path, line, col)
     return { handled = true }
   end
   local lp = local_path(url)
   if lp then
-    os_open(lp)
+    local path, line, col = split_location(lp)
+    os_open_location(path, line, col)
     return { handled = true }
   end
   local op = omp_path(url)
   if op then
-    os_open(op)
+    local path, line, col = split_location(op)
+    os_open_location(path, line, col)
     return { handled = true }
   end
 
@@ -237,8 +265,8 @@ tern.route.open(function(req, cx)
   if req.origin ~= "link" then
     return nil
   end
-  local path, _line, _col = split_location(req.path)
-  os_open(path)
+  local path, line, col = split_location(req.path)
+  os_open_location(path, line, col)
   return { handled = true }
 end)
 
